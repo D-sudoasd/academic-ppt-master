@@ -58,8 +58,6 @@ if str(_ROOT_SCRIPTS_DIR) not in sys.path:
 from server_common import (  # noqa: E402
     claim_lock as _claim_lock,
     find_free_port as _find_free_port,
-    process_alive as _process_alive,
-    read_lock as _read_lock,
     release_lock as _release_lock,
 )
 

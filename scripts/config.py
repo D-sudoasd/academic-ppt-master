@@ -18,7 +18,17 @@ import argparse
 import json
 import os
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional
+
+
+def _resolve_repo_root(skill_dir: Path) -> Path:
+    """Resolve the repository root without escaping a flat repo checkout."""
+    resolved = skill_dir.resolve()
+    if (resolved / '.git').exists() or (resolved / 'requirements.txt').is_file():
+        return resolved
+    if resolved.parent.name == 'skills' and (resolved.parent.parent / '.git').exists():
+        return resolved.parent.parent
+    return resolved
 
 
 # ============================================================
@@ -26,7 +36,7 @@ from typing import Dict, List, Optional, Any
 # ============================================================
 
 # Project root directory
-PROJECT_ROOT = Path(__file__).parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Core directories
 SCRIPTS_DIR = PROJECT_ROOT / 'scripts'
@@ -35,7 +45,7 @@ TEMPLATES_DIR = PROJECT_ROOT / 'templates'
 WORKFLOWS_DIR = PROJECT_ROOT / 'workflows'
 
 # Repository root directory
-REPO_ROOT = PROJECT_ROOT.parent.parent
+REPO_ROOT = _resolve_repo_root(PROJECT_ROOT)
 EXAMPLES_DIR = REPO_ROOT / 'examples'
 PROJECTS_DIR = REPO_ROOT / 'projects'
 

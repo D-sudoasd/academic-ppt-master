@@ -32,7 +32,6 @@ import io
 import os
 import re
 import sys
-import time
 from urllib.parse import urljoin, urlparse
 
 try:
@@ -564,7 +563,6 @@ def element_to_markdown(element: Tag | NavigableString | None) -> str:
 
 def simple_html_to_markdown_traversal(soup: Tag | BeautifulSoup | None) -> str:
     """Convert HTML content to Markdown using BeautifulSoup traversal."""
-    lines = []
 
     def traverse(node: Tag | NavigableString) -> str:
         if isinstance(node, NavigableString):
@@ -577,10 +575,6 @@ def simple_html_to_markdown_traversal(soup: Tag | BeautifulSoup | None) -> str:
 
         if node.name in ['script', 'style', 'comment', 'meta', 'link']:
             return ""
-
-        # Handle Block Elements
-        is_block = node.name in ['p', 'div', 'h1', 'h2', 'h3', 'h4',
-                                 'h5', 'h6', 'li', 'blockquote', 'pre', 'hr', 'table', 'tr']
 
         # Pre-processing
         prefix = ""
@@ -641,16 +635,6 @@ def simple_html_to_markdown_traversal(soup: Tag | BeautifulSoup | None) -> str:
                 ['td', 'th'], recursive=False)]
             return f"| {' | '.join(cells)} |\n"
         if node.name == 'table':
-            # Try to add a separator line after first row if it looks like a header
-            rows = inner_text.strip().split('\n')
-            if rows:
-                cols_count = rows[0].count('|') - 1
-                if cols_count > 0:
-                    # rough approx
-                    sep = "| " + " | ".join(["---"] * int(cols_count/2)) + " |"
-                    # Actually, the traverse of TR returns newline terminated strings.
-                    # Let's just return what we gathered.
-                    pass
             return f"\n\n{inner_text}\n\n"
 
         return f"{prefix}{inner_text}{suffix}"
@@ -767,8 +751,8 @@ def main() -> None:
     if args.file:
         if os.path.exists(args.file):
             with open(args.file, 'r', encoding='utf-8') as f:
-                lines = [l.strip() for l in f if l.strip()
-                         and not l.strip().startswith("#")]
+                lines = [line.strip() for line in f if line.strip()
+                         and not line.strip().startswith("#")]
                 targets.extend(lines)
         else:
             print(f"Error: File {args.file} not found")

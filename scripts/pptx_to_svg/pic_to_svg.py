@@ -219,17 +219,17 @@ def _parse_src_rect(elem: ET.Element | None) -> tuple[float, float, float, float
         return None
     if not (elem.attrib.keys() & {"l", "t", "r", "b"}):
         return None
-    l = _pct_attr(elem, "l")
-    t = _pct_attr(elem, "t")
-    r = _pct_attr(elem, "r")
-    b = _pct_attr(elem, "b")
+    left = _pct_attr(elem, "l")
+    top = _pct_attr(elem, "t")
+    right = _pct_attr(elem, "r")
+    bottom = _pct_attr(elem, "b")
     # All zero -> equivalent to no crop
-    if l == 0 and t == 0 and r == 0 and b == 0:
+    if left == 0 and top == 0 and right == 0 and bottom == 0:
         return None
-    vb_x = l
-    vb_y = t
-    vb_w = max(0.0, 1.0 - l - r)
-    vb_h = max(0.0, 1.0 - t - b)
+    vb_x = left
+    vb_y = top
+    vb_w = max(0.0, 1.0 - left - right)
+    vb_h = max(0.0, 1.0 - top - bottom)
     if vb_w <= 0 or vb_h <= 0:
         return None
     return vb_x, vb_y, vb_w, vb_h

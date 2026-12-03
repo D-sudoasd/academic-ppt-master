@@ -40,9 +40,18 @@ except ImportError:
         validate_svg_viewbox,
     )
 
+def _resolve_repo_root(skill_dir: Path) -> Path:
+    resolved = skill_dir.resolve()
+    if (resolved / ".git").exists() or (resolved / "requirements.txt").is_file():
+        return resolved
+    if resolved.parent.name == "skills" and (resolved.parent.parent / ".git").exists():
+        return resolved.parent.parent
+    return resolved
+
+
 TOOLS_DIR = Path(__file__).resolve().parent
 SKILL_DIR = TOOLS_DIR.parent
-REPO_ROOT = SKILL_DIR.parent.parent
+REPO_ROOT = _resolve_repo_root(SKILL_DIR)
 SOURCE_DIRNAME = "sources"
 TEXT_SOURCE_SUFFIXES = {".md", ".markdown", ".txt"}
 TABLE_TEXT_SUFFIXES = {".csv", ".tsv"}

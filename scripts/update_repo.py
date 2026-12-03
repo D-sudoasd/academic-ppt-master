@@ -2,8 +2,8 @@
 """Update the repository and sync Python dependencies when needed.
 
 Usage:
-    python3 skills/academic-ppt-master/scripts/update_repo.py
-    python3 skills/academic-ppt-master/scripts/update_repo.py --skip-pip
+    python3 scripts/update_repo.py
+    python3 scripts/update_repo.py --skip-pip
 """
 
 from __future__ import annotations
@@ -16,9 +16,18 @@ import sys
 from pathlib import Path
 
 
+def _resolve_repo_root(skill_dir: Path) -> Path:
+    resolved = skill_dir.resolve()
+    if (resolved / ".git").exists() or (resolved / "requirements.txt").is_file():
+        return resolved
+    if resolved.parent.name == "skills" and (resolved.parent.parent / ".git").exists():
+        return resolved.parent.parent
+    return resolved
+
+
 TOOLS_DIR = Path(__file__).resolve().parent
 SKILL_DIR = TOOLS_DIR.parent
-REPO_ROOT = SKILL_DIR.parent.parent
+REPO_ROOT = _resolve_repo_root(SKILL_DIR)
 REQUIREMENTS_FILE = REPO_ROOT / "requirements.txt"
 
 

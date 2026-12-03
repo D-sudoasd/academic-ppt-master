@@ -273,7 +273,7 @@ def search_and_download(
             ]
             if not provider_ranked:
                 print(
-                    f"    no candidate matched the query; trying next provider/stage",
+                    "    no candidate matched the query; trying next provider/stage",
                     file=sys.stderr,
                 )
                 continue

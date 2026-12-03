@@ -791,9 +791,7 @@ def convert_polyline(elem: ET.Element, ctx: ConvertContext) -> ShapeResult | Non
 </a:path></a:pathLst>
 </a:custGeom>'''
 
-    fill_op = get_fill_opacity(elem, ctx)
     stroke_op = get_stroke_opacity(elem, ctx)
-    fill = build_fill_xml(elem, ctx, fill_op)
     stroke = build_stroke_xml(elem, ctx, stroke_op)
 
     rot = 0
@@ -1195,16 +1193,6 @@ def convert_text(elem: ET.Element, ctx: ConvertContext) -> ShapeResult | None:
             box_x = ctx.translate_x + sx * (a * raw_box_x + e)
             box_y = ctx.translate_y + sy * (d * raw_box_y + f)
 
-    # Letter spacing
-    spc_attr = ''
-    letter_spacing = _get_attr(elem, 'letter-spacing', ctx)
-    if letter_spacing:
-        try:
-            spc_val = float(letter_spacing) * 100
-            spc_attr = f' spc="{int(spc_val)}"'
-        except ValueError:
-            pass
-
     # Text rotation. SVG's rotate(angle [cx cy]) rotates around (cx, cy), but
     # DrawingML's <a:xfrm rot="..."> rotates the shape around its own center.
     # When a pivot is given (and differs from the box center), translate the
@@ -1568,12 +1556,12 @@ def _compute_slice_src_rect(
     crop_t = crop_h_total * y_anchor
     crop_b = crop_h_total - crop_t
 
-    l = max(0, min(100000, int(round(crop_l / img_w * 100000))))
-    t = max(0, min(100000, int(round(crop_t / img_h * 100000))))
-    r = max(0, min(100000, int(round(crop_r / img_w * 100000))))
-    b = max(0, min(100000, int(round(crop_b / img_h * 100000))))
+    left = max(0, min(100000, int(round(crop_l / img_w * 100000))))
+    top = max(0, min(100000, int(round(crop_t / img_h * 100000))))
+    right = max(0, min(100000, int(round(crop_r / img_w * 100000))))
+    bottom = max(0, min(100000, int(round(crop_b / img_h * 100000))))
 
-    return (l, t, r, b)
+    return (left, top, right, bottom)
 
 
 def _resolve_image_src_rect(
@@ -1607,8 +1595,8 @@ def _resolve_image_src_rect(
     if rect is None:
         return ''
 
-    l, t, r, b = rect
-    return f'<a:srcRect l="{l}" t="{t}" r="{r}" b="{b}"/>'
+    left, top, right, bottom = rect
+    return f'<a:srcRect l="{left}" t="{top}" r="{right}" b="{bottom}"/>'
 
 
 def _resolve_image_meet_fit(
@@ -1884,12 +1872,12 @@ def convert_nested_svg(elem: ET.Element, ctx: ConvertContext) -> ShapeResult | N
         parts = view_box.strip().split()
         if len(parts) == 4:
             vb_x, vb_y, vb_w, vb_h = (float(p) for p in parts)
-            l = max(0, min(int(round(vb_x * 100000)), 100000))
-            t = max(0, min(int(round(vb_y * 100000)), 100000))
-            r = max(0, min(int(round((1.0 - vb_x - vb_w) * 100000)), 100000))
-            b = max(0, min(int(round((1.0 - vb_y - vb_h) * 100000)), 100000))
-            if l or t or r or b:
-                src_rect_xml = f'<a:srcRect l="{l}" t="{t}" r="{r}" b="{b}"/>'
+            left = max(0, min(int(round(vb_x * 100000)), 100000))
+            top = max(0, min(int(round(vb_y * 100000)), 100000))
+            right = max(0, min(int(round((1.0 - vb_x - vb_w) * 100000)), 100000))
+            bottom = max(0, min(int(round((1.0 - vb_y - vb_h) * 100000)), 100000))
+            if left or top or right or bottom:
+                src_rect_xml = f'<a:srcRect l="{left}" t="{top}" r="{right}" b="{bottom}"/>'
 
     if href.startswith('data:'):
         match = re.match(r'data:image/([A-Za-z0-9.+-]+);base64,(.+)', href, re.DOTALL)
